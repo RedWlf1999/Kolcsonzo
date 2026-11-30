@@ -274,3 +274,21 @@
     background: var(--accent-hover);
     text-decoration: none;
 }
+
+.form-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    background: #FBEAEA;
+    border-left: 4px solid #C0392B;
+    border-radius: var(--radius-btn);
+    color: #8A1C1C;
+    font-size: 0.95rem;
+}
+
+.booking-form input.zarolt {
+    background: #F4F5F6;
+    color: var(--muted);
+}

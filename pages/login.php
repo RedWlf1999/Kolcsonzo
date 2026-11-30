@@ -3,41 +3,12 @@ require_once(__DIR__.'/../models/user.php');
 require_once(__DIR__.'/../models/db.php');
 require_once(__DIR__.'/../models/sql.php');
 session_start();
-//require __DIR__ . '/../includes/teszt-felhasznalok.php';
 
 $error = '';
+$email = trim($_POST["email"] ?? '');
 if(isset($_POST["submit"])){
     $error = checkLogin();
 }
-$email = '';
-/*if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
-    $jelszo = $_POST['password'] ?? '';
-    $felhasznalo = tesztBelepes($email, $jelszo);
-
-    if ($felhasznalo) {
-        session_regenerate_id(true);
-        $_SESSION['role'] = $felhasznalo['role'];
-        $_SESSION['name'] = $felhasznalo['nev'];
-        $_SESSION['email'] = $felhasznalo['email'];
-
-
-        $vissza = $_GET['vissza'] ?? '';
-        if (str_starts_with($vissza, '/Kolcsonzo/')) {
-            header('Location: ' . $vissza);
-        } elseif ($felhasznalo['role'] === 'admin') {
-            header('Location: /Kolcsonzo/pages/admin/index.php');
-        } else {
-            header('Location: /Kolcsonzo/index.php');
-        }
-        exit;
-    }
-
-    $error = 'Hibás e-mail vagy jelszó.';
-    
-}*/
-
-
 
 ?>
 <!DOCTYPE html>
@@ -72,11 +43,6 @@ $email = '';
         <p class="register-text">
             Még nincs fiókod? <a href="regisztracio.php">Regisztrálj!</a>
         </p>
-       <!--- <div class="test-accounts">
-            <strong>Teszt fiókok</strong>
-            <span>Admin: admin@admin.hu / admin</span>
-            <span>Felhasználó: user@user.hu / user</span>
-        </div>--->
     </main>
 </body>
 </html>
@@ -86,14 +52,12 @@ function checkLogin(){
    
         $email = trim($_POST["email"] ?? '');
         $password = $_POST["password"] ?? '';
-      
         
         $stmt = mysqli_prepare($conn,"SELECT * FROM user WHERE email = ?");
         mysqli_stmt_bind_param($stmt,"s",$email);
         mysqli_stmt_execute($stmt);
         $result = mysqli_stmt_get_result($stmt);
         $results = mysqli_fetch_all($result);
-        $user=null;
         
         if(count($results)==1){
           
@@ -120,7 +84,4 @@ function checkLogin(){
         }
 
 
-
-
-    
 }

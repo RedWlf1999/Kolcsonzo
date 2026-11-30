@@ -19,9 +19,7 @@ $rendezes  = $_GET['rendezes'] ?? '';
 $atvetel   = $_GET['atvetel'] ?? '';
 $leadas    = $_GET['leadas'] ?? '';
 
-$atvetel = $_GET['atvetel'] ?? '';
-$leadas  = $_GET['leadas'] ?? '';
-if ($atvetel === '' || $leadas === '') {
+if ($atvetel === '' || $leadas === '' || $atvetel > $leadas) {
     // Ha még nincs megadva dátum, minden aktív autót megjelenítünk
     $autok= $sql->AutokListaja();
 } else {
@@ -31,11 +29,19 @@ if ($atvetel === '' || $leadas === '') {
 
 
 $kategoriak = [];
+$valtok = [];
+$uzemanyagok = [];
 foreach ($autok as $auto) {
     $kategoriak[] = $auto->getKategoria();
+    $valtok[] = $auto->getValto();
+    $uzemanyagok[] = $auto->getUzemanyag();
 }
 $kategoriak = array_unique($kategoriak);
+$valtok = array_unique($valtok);
+$uzemanyagok = array_unique($uzemanyagok);
 sort($kategoriak);
+sort($valtok);
+sort($uzemanyagok);
 
 $talalatok = [];
 foreach ($autok as $auto) {
@@ -72,13 +78,13 @@ include __DIR__ . '/../includes/header.php';
     <form method="get" class="filter-bar" id="szuro">
         <div class="filter-row">
             <label>Átvétel
-                <input type="date" name="atvetel" value="<?= $atvetel ?>">
+                <input type="date" name="atvetel" value="<?= e($atvetel) ?>">
             </label>
             <label>Leadás
-                <input type="date" name="leadas" value="<?= $leadas ?>">
+                <input type="date" name="leadas" value="<?= e($leadas) ?>">
             </label>
             <label class="filter-search">Keresés
-                <input type="text" name="kereses" value="<?= $kereses ?>" placeholder="Márka vagy típus">
+                <input type="text" name="kereses" value="<?= e($kereses) ?>" placeholder="Márka vagy típus">
             </label>
         </div>
 
@@ -94,17 +100,17 @@ include __DIR__ . '/../includes/header.php';
             <label>Váltó
                 <select name="valto">
                     <option value="">Mind</option>
-                    <option value="Manuális" <?= kivalasztva('Manuális', $valto) ?>>Manuális</option>
-                    <option value="Automata" <?= kivalasztva('Automata', $valto) ?>>Automata</option>
+                    <?php foreach ($valtok as $v): ?>
+                        <option value="<?= e($v) ?>" <?= kivalasztva($v, $valto) ?>><?= e($v) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </label>
             <label>Üzemanyag
                 <select name="uzemanyag">
                     <option value="">Mind</option>
-                    <option value="Benzin" <?= kivalasztva('Benzin', $uzemanyag) ?>>Benzin</option>
-                    <option value="Dízel" <?= kivalasztva('Dízel', $uzemanyag) ?>>Dízel</option>
-                    <option value="Hibrid" <?= kivalasztva('Hibrid', $uzemanyag) ?>>Hibrid</option>
-                    <option value="Elektromos" <?= kivalasztva('Elektromos', $uzemanyag) ?>>Elektromos</option>
+                    <?php foreach ($uzemanyagok as $u): ?>
+                        <option value="<?= e($u) ?>" <?= kivalasztva($u, $uzemanyag) ?>><?= e($u) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </label>
             <label class="filter-price">Ár (Ft/nap)

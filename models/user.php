@@ -121,7 +121,7 @@ class Customer extends User{//2 default
             $userId = $this->getID();
             $stmt = mysqli_prepare($GLOBALS["conn"], "UPDATE  foglalasok
                                                         SET statusz='lemondva'
-                                                         WHERE foglalasok.id = ? AND userID = ?");
+                                                         WHERE foglalasok.id = ? AND userID = ? AND statusz IN ('fuggoben', 'jovahagyva')");
             mysqli_stmt_bind_param($stmt, "ii", $foglalasId, $userId);
             mysqli_stmt_execute($stmt);
             
@@ -143,8 +143,8 @@ class Customer extends User{//2 default
                                     $knev,
                                     $email,
                                     $telefon,
-                                    $jogsi,
                                     $utlevelSzemelyi,
+                                    $jogsi,
                                     $id);
         mysqli_stmt_execute($stmt);
     }
@@ -213,14 +213,14 @@ class Admin extends User{//1
                                 int $valtoid,
                                 int $uzemanyadid,
                                 int $gyartas,
-                                float $fogyasztas,
+                                string $fogyasztas,
                                 string $leiras):string{
         $stmt = mysqli_prepare($GLOBALS["conn"],"SELECT * FROM cars WHERE Rendszam = ?");
         mysqli_stmt_bind_param($stmt,"s",$rndsz);
         mysqli_stmt_execute($stmt);
         $result = mysqli_stmt_get_result($stmt);
         $results = mysqli_fetch_all($result);
-        if(count($results)==1){
+        if(count($results)>0){
             return "Ez a rendszám már foglalt";
         }else{
            
@@ -239,7 +239,7 @@ class Admin extends User{//1
                                                             leiras
                                                             ) VALUES (
                                                             ?,?,?,?,?,?,?,?,?,?,?,?,?)");
-        mysqli_stmt_bind_param($stmt,"sisiiisiiiids",
+        mysqli_stmt_bind_param($stmt,"sisiiisiiiiss",
                                     $rndsz,
                                     $markaid,
                                     $modell,
@@ -271,14 +271,25 @@ class Admin extends User{//1
                                 int $valtoid,
                                 int $uzemanyadid,
                                 int $gyartas,
-                                float $fogyasztas,
+                                string $fogyasztas,
                                 string $leiras):string{
         $stmt = mysqli_prepare($GLOBALS["conn"],"SELECT * FROM cars WHERE Rendszam = ?");
-        mysqli_stmt_bind_param($stmt,"s",$rndsz);
+        mysqli_stmt_bind_param($stmt,"s",$regiRendszam);
         mysqli_stmt_execute($stmt);
         $result = mysqli_stmt_get_result($stmt);
         $results = mysqli_fetch_all($result);
-        if(count($results)==1){
+        if(count($results)!=1){
+            return "Hiba a mentés során";
+        }
+        if($rndsz !== $regiRendszam){
+            $stmt = mysqli_prepare($GLOBALS["conn"],"SELECT * FROM cars WHERE Rendszam = ?");
+            mysqli_stmt_bind_param($stmt,"s",$rndsz);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+            if(count(mysqli_fetch_all($result))>0){
+                return "Ez a rendszám már foglalt";
+            }
+        }
         $stmt = mysqli_prepare($GLOBALS["conn"],"UPDATE cars 
                                                 SET Rendszam=? ,
                                                             MarkaID=? ,
@@ -294,7 +305,7 @@ class Admin extends User{//1
                                                             fogyasztas=? ,
                                                             leiras=? 
                                                 WHERE Rendszam=?");
-        mysqli_stmt_bind_param($stmt,"sisiiisiiiidss",
+        mysqli_stmt_bind_param($stmt,"sisiiisiiiisss",
                                     $rndsz,
                                     $markaid,
                                     $modell,
@@ -313,10 +324,6 @@ class Admin extends User{//1
         mysqli_stmt_execute($stmt);
         
         return "Autó adatai frissítve!";
-        }else{
-            return "Hiba a mentés során";
-        }
-    
     }
     public function AutoSoftDel(string $rndsz){
         $stmt = mysqli_prepare($GLOBALS["conn"],"SELECT * FROM cars WHERE Rendszam = ?");
@@ -325,7 +332,7 @@ class Admin extends User{//1
         $result = mysqli_stmt_get_result($stmt);
         $results = mysqli_fetch_all($result);
         if(count($results)==1){
-            $ujRendszam= $rndsz.'_DEL_'.-time();
+            $ujRendszam= $rndsz.'_DEL_'.time();
             $stmt = mysqli_prepare($GLOBALS["conn"],"UPDATE cars 
                                                     SET Rendszam=? , aktiv=0
                                                     WHERE Rendszam=?");

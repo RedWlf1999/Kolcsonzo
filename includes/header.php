@@ -13,6 +13,7 @@ function aktivMenu(array $oldalak): string {
     return in_array($_SERVER['PHP_SELF'], $oldalak) ? 'active' : '';
 }
 $szerepKor='';
+$bejelentkezettNev='';
 
 $user=$_SESSION['user'] ?? null;
 if(isset($_SESSION['user'])) {
@@ -28,8 +29,9 @@ if(isset($_SESSION['user'])) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title><?php echo $pageTitle ?></title>
+        <title><?= e($pageTitle ?? 'Autókölcsönző') ?></title>
 
+        <link rel="stylesheet" href="/Kolcsonzo/assets/vendor/flatpickr/flatpickr.min.css">
         <link rel="stylesheet" href="/Kolcsonzo/assets/css/style.css">
         <link rel="stylesheet" href="/Kolcsonzo/assets/css/layout.css">
 
@@ -37,7 +39,7 @@ if(isset($_SESSION['user'])) {
         
 
         <?php if (!empty($pageCss)): ?>
-    <link rel="stylesheet" href="/Kolcsonzo/assets/css/<?= $pageCss ?>">
+            <link rel="stylesheet" href="/Kolcsonzo/assets/css/<?= $pageCss ?>">
         <?php endif; ?>
         
     </head>
@@ -54,6 +56,7 @@ if(isset($_SESSION['user'])) {
                         <a href="/Kolcsonzo/pages/kolcsonzes.php" class="<?= aktivMenu(['/Kolcsonzo/pages/kolcsonzes.php']) ?>">Kölcsönzés</a>
                         <a href="/Kolcsonzo/pages/foglalasaim.php" class="<?= aktivMenu(['/Kolcsonzo/pages/foglalasaim.php']) ?>">Foglalásaim</a>
                         <a href="/Kolcsonzo/pages/adatmodositas.php" class="<?= aktivMenu(['/Kolcsonzo/pages/adatmodositas.php']) ?>">Adataim</a>
+                        <a href="/Kolcsonzo/pages/kapcsolat.php" class="<?= aktivMenu(['/Kolcsonzo/pages/kapcsolat.php']) ?>">Kapcsolat</a>
                         
                     <?php endif; ?> 
                 </nav>
@@ -61,7 +64,7 @@ if(isset($_SESSION['user'])) {
                 <div class="user-menu">
                     <?php if ($szerepKor): ?>
                         
-                        <span><i class="fa-solid fa-user"></i> <?= $bejelentkezettNev ?></span>
+                        <span><i class="fa-solid fa-user"></i> <?= e($bejelentkezettNev) ?></span>
                         <a href="/Kolcsonzo/pages/logout.php" class="btn-outline">Kijelentkezés</a>
                     <?php else: ?>
                         <a href="/Kolcsonzo/pages/login.php">Bejelentkezés</a>

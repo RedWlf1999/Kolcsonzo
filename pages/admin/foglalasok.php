@@ -1,19 +1,18 @@
 <?php
 require_once __DIR__ . '/../../models/user.php';
 require __DIR__ . '/../../includes/auth.php';
-$user=$_SESSION["user"];
 onlyAdmin();
+$user=$_SESSION["user"];
 
 require __DIR__ . '/../../models/booking.php';
-$osszesFoglalas = Booking::osszes();
 $uzenet = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['muvelet'])) {
-    $muveletNeve = $_POST['muvelet'];
-    $id = $_POST['foglalas_id'];
-    $user->FoglalasStatuszModositas($muveletNeve,$id);
-    $user->StatuszFrissites();
-    $GLOBALS["osszesFoglalas"] = Booking::osszes();
+    $ujStatusz = $_POST['muvelet'] === 'jovahagyva' ? 'jovahagyva' : 'lemondva';
+    $id = (int)($_POST['foglalas_id'] ?? 0);
+    $user->FoglalasStatuszModositas($ujStatusz,$id);
+    $uzenet = $ujStatusz === 'jovahagyva' ? 'A foglalást jóváhagytad.' : 'A foglalást elutasítottad.';
 }
+$osszesFoglalas = Booking::osszes();
 
 
 

@@ -13,6 +13,7 @@
                 <a href="/Kolcsonzo/pages/jarmuvek.php">Járművek</a>
                 <a href="/Kolcsonzo/pages/kolcsonzes.php">Kölcsönzés</a>
                 <a href="/Kolcsonzo/pages/foglalasaim.php">Foglalásaim</a>
+                <a href="/Kolcsonzo/pages/kapcsolat.php">Kapcsolat</a>
             </div>
 
             <div class="footer-col">
@@ -41,5 +42,8 @@
             </div>
         </div>
     </footer>
+    <script src="/Kolcsonzo/assets/vendor/flatpickr/flatpickr.min.js"></script>
+    <script src="/Kolcsonzo/assets/vendor/flatpickr/hu.js"></script>
+    <script src="/Kolcsonzo/assets/js/datum.js"></script>
 </body>
 </html>

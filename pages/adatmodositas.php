@@ -2,84 +2,14 @@
 require __DIR__ . '/../models/db.php';
 require __DIR__ . '/../models/user.php';
 require __DIR__ . '/../includes/auth.php';
-
+onlyCustomer();
 $user=$_SESSION["user"];
-onlyLogon();
 
-require __DIR__ . '/../includes/teszt-felhasznalok.php';
 $adatSiker = '';
 $jelszoSiker = '';
 $adatHibak = [];
 $jelszoHibak = [];
 changeData();
-
-require __DIR__ . '/../includes/auth.php';
-onlyLogon();
-
-require __DIR__ . '/../includes/teszt-felhasznalok.php';
-
-$nevReszek = explode(' ', $_SESSION['name'] ?? '', 2);
-$vnev    = $nevReszek[0];
-$knev    = $nevReszek[1] ?? '';
-$email   = $_SESSION['email'] ?? '';
-$telefon = $_SESSION['telefon'] ?? '';
-
-$adatHibak = [];
-$adatSiker = '';
-$jelszoHibak = [];
-$jelszoSiker = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['adatok'])) {
-    $vnev    = trim($_POST['vnev'] ?? '');
-    $knev    = trim($_POST['knev'] ?? '');
-    $email   = trim($_POST['email'] ?? '');
-    $telefon = trim($_POST['telefon'] ?? '');
-
-    if ($vnev === '' || $knev === '') {
-        $adatHibak[] = 'A vezeték- és keresztnév megadása kötelező.';
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $adatHibak[] = 'Érvénytelen e-mail cím.';
-    }
-    if ($telefon !== '' && !preg_match('/^\+?[0-9 ]{9,16}$/', $telefon)) {
-        $adatHibak[] = 'A telefonszám formátuma nem megfelelő (pl. +36301234567).';
-    }
-
-    if (count($adatHibak) === 0) {
-        $_SESSION['name']    = $vnev . ' ' . $knev;
-        $_SESSION['email']   = $email;
-        $_SESSION['telefon'] = $telefon;
-        $adatSiker = 'Az adataidat elmentettük.';
-    }
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['jelszo_modositas'])) {
-    $jelenlegi = $_POST['jelenlegi_jelszo'] ?? '';
-    $uj        = $_POST['password'] ?? '';
-    $uj2       = $_POST['password2'] ?? '';
-
-    // a bejelentkezett teszt felhasználó megkeresése a szerepköre alapján
-    $tarolt = null;
-    foreach (TESZT_FELHASZNALOK as $f) {
-        if ($f['role'] === $_SESSION['role']) {
-            $tarolt = $f;
-        }
-    }
-
-    if (!$tarolt || !password_verify($jelenlegi, $tarolt['jelszo'])) {
-        $jelszoHibak[] = 'A jelenlegi jelszó nem megfelelő.';
-    }
-    if (strlen($uj) < 8 || !preg_match('/[0-9]/', $uj) || !preg_match('/[!@#$%&*?._-]/', $uj)) {
-        $jelszoHibak[] = 'Az új jelszó legalább 8 karakter legyen, és tartalmazzon számot és speciális karaktert.';
-    }
-    if ($uj !== $uj2) {
-        $jelszoHibak[] = 'A két új jelszó nem egyezik.';
-    }
-
-    if (count($jelszoHibak) === 0) {
-        $jelszoSiker = 'A jelszó módosítása rendben. (Ez ál-adat, az új jelszó még nem mentődik el.)';
-    }
-}
 
 $pageTitle = 'Adataim';
 $pageCss = 'adatmodositas.css';
@@ -105,24 +35,24 @@ include __DIR__ . '/../includes/header.php';
 
             <div class="form-row">
                 <label>Vezetéknév
-                    <input type="text" name="vnev" value="<?=  $user->getVnev()?>" required>
+                    <input type="text" name="vnev" value="<?= e($user->getVnev()) ?>" required>
                 </label>
                 <label>Keresztnév
-                    <input type="text" name="knev" value="<?=  $user->getknev()?>" required>
+                    <input type="text" name="knev" value="<?= e($user->getKnev()) ?>" required>
                 </label>
                
             </div>
             <label>E-mail
-                <input type="email" name="email" value="<?=  $user->getEmail()?>"  placeholder="E-mail cím" required>
+                <input type="email" name="email" value="<?= e($user->getEmail()) ?>"  placeholder="E-mail cím" required>
             </label>
             <label>Telefonszám
-                <input type="tel" name="telefon" value="<?=  $user->getTelefonszam()?>" placeholder="+36301234567">
+                <input type="tel" name="telefon" value="<?= e($user->getTelefonszam()) ?>" placeholder="+36301234567">
             </label>
              <label>Személyigazolvány/Útlevél
-                    <input type="text" name="szemelyiUtlevel" value="<?=  $user->getSzemelyUtlevel()?>" placeholder="Személyigazolványszám / Útlevél száma" required>
+                    <input type="text" name="szemelyiUtlevel" value="<?= e($user->getSzemelyUtlevel()) ?>" placeholder="Személyigazolványszám / Útlevél száma" required>
                 </label>
                  <label>Jogosítvány
-                <input type="text" name="jogsi" value="<?=  $user->getJogositvany()?>" placeholder="Jogosítvány száma">
+                <input type="text" name="jogsi" value="<?= e($user->getJogositvany()) ?>" placeholder="Jogosítvány száma">
                 </label>
 
             <button type="submit" name="adatok" class="btn-primary">Mentés</button>
@@ -155,7 +85,7 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </main>
 
-
+<script src="/Kolcsonzo/assets/js/regisztracio.js"></script>
 
 <?php include __DIR__ . '/../includes/footer.php'; 
 
@@ -170,8 +100,8 @@ function changeData(){
                 $knev    = $user->getKnev() ??'';
                 $email   = $user->getEmail() ??'';
                 $telefon = $user->getTelefonszam() ??'';
-                $jogsi = $user->getSzemelyUtlevel() ??'';
-                $utlevelSzemelyi = $user->getJogositvany() ??'';
+                $utlevelSzemelyi = $user->getSzemelyUtlevel() ??'';
+                $jogsi = $user->getJogositvany() ??'';
 
 
                 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['adatok'])) {
@@ -179,8 +109,9 @@ function changeData(){
                         $knev    = trim($_POST['knev'] ?? '') ?:  $knev ;
                         $email   = trim($_POST['email'] ?? '') ?: $email ;
                         $telefon = trim($_POST['telefon'] ?? '') ?:  $telefon;
-                        $jogsi = trim($_POST['jogsi'] ?? '') ?: $jogsi;
-                        $utlevelSzemelyi = trim($_POST['szemelyiUtlevel'] ?? '') ?: $utlevelSzemelyi;
+                        $telefon = str_replace(' ', '', $telefon);
+                        $jogsi = strtoupper(trim($_POST['jogsi'] ?? '')) ?: $jogsi;
+                        $utlevelSzemelyi = strtoupper(trim($_POST['szemelyiUtlevel'] ?? '')) ?: $utlevelSzemelyi;
 
 
                         if ($vnev === '' || $knev === '') {
@@ -189,7 +120,7 @@ function changeData(){
                         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                             $adatHibak[] = 'Érvénytelen e-mail cím.';
                         }
-                        if ($telefon !== '' && !preg_match('/^\+?[0-9 ]{9,16}$/', $telefon)) {
+                        if ($telefon !== '' && !preg_match('/^\+?[0-9]{9,11}$/', $telefon)) {
                             $adatHibak[] = 'A telefonszám formátuma nem megfelelő (pl. +36301234567).';
                         }
                         if ($jogsi !== '' && !preg_match('/^[A-Z]{2}[0-9]{6}$/', $jogsi)) {
@@ -197,6 +128,16 @@ function changeData(){
                         }
                         if ($utlevelSzemelyi !== '' && !preg_match('/^([0-9]{6}[A-Z]{2}|[A-Z]{2}[0-9]{6,7})$/', $utlevelSzemelyi)) {
                             $adatHibak[] = 'Az útlevél/személyigazolvány formátuma nem megfelelő (pl. 123456AB vagy AB1234567).';
+                        }
+
+                        if ($email !== $user->getEmail()) {
+                            $stmt = mysqli_prepare($GLOBALS["conn"], "SELECT id FROM user WHERE email = ? AND id <> ?");
+                            $id = $user->getID();
+                            mysqli_stmt_bind_param($stmt, "si", $email, $id);
+                            mysqli_stmt_execute($stmt);
+                            if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
+                                $adatHibak[] = 'Ez az e-mail cím már foglalt.';
+                            }
                         }
 
                         if (count($adatHibak) === 0) {
