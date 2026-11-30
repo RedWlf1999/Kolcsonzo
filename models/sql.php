@@ -140,6 +140,16 @@ class Sql{
         return $markak;
         
     }
+    public static function findJog(int $jogid):string {
+        $stmt = mysqli_prepare($GLOBALS["conn"],"SELECT Jogosultsag 
+                                                FROM jogosultsag
+                                                WHERE JogID = ?");
+        mysqli_stmt_bind_param($stmt,"i",$jogid);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $results = mysqli_fetch_assoc($result);
+        return $results["Jogosultsag"];
+    }
      
 
 

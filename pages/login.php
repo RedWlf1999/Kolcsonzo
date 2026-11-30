@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__.'/../models/user.php');
 require_once(__DIR__.'/../models/db.php');
+require_once(__DIR__.'/../models/sql.php');
 session_start();
 //require __DIR__ . '/../includes/teszt-felhasznalok.php';
 
@@ -97,12 +98,12 @@ function checkLogin(){
         if(count($results)==1){
           
             if(password_verify($password,$results[0][4])){
-                if($results[0][6]===3){
-                    $user = new Customer((int)$results[0][0],$results[0][1],$results[0][2],$results[0][3],$results[0][5], "Felhasznalo", $results[0][7],$results[0][8]);
+                if($results[0][6]===2){
+                    $user = new Customer((int)$results[0][0],$results[0][1],$results[0][2],$results[0][3],$results[0][5], Sql::findJog($results[0][6]), $results[0][7],$results[0][8]);
                     session_regenerate_id(true);
                     header("Location:kolcsonzes.php");
                 }else{
-                    $user = new Admin((int)$results[0][0],$results[0][1],$results[0][2],$results[0][3],$results[0][5], "Admin");
+                    $user = new Admin((int)$results[0][0],$results[0][1],$results[0][2],$results[0][3],$results[0][5], Sql::findJog($results[0][6]));
                     session_regenerate_id(true);
                     header("Location:admin/index.php");
                 }
