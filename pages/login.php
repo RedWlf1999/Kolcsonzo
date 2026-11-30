@@ -83,21 +83,5 @@ function checkLogin(){
             return "Hibás e-mail cím vagy jelszó";
         }
 
-        $sor = $results[0];
-        if((int)$sor[6]===3){
-            $user = new Customer((int)$sor[0],$sor[1],$sor[2],$sor[3],$sor[5], "Felhasznalo", $sor[7] ?? '',$sor[8] ?? '');
-            $cel = "kolcsonzes.php";
-            $vissza = $_GET["vissza"] ?? '';
-            if(str_starts_with($vissza, '/Kolcsonzo/') && !str_starts_with($vissza, '/Kolcsonzo/pages/admin/')){
-                $cel = $vissza;
-            }
-        }else{
-            $user = new Admin((int)$sor[0],$sor[1],$sor[2],$sor[3],$sor[5], "Admin");
-            $cel = "admin/index.php";
-        }
 
-        session_regenerate_id(true);
-        $_SESSION["user"] = $user;
-        header("Location: ".$cel);
-        exit;
 }
