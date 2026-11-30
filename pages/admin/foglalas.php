@@ -1,20 +1,21 @@
 <?php
+require_once(__DIR__.'/../../models/user.php');
 require __DIR__ . '/../../includes/auth.php';
 onlyAdmin();
+$user = $_SESSION["user"];
 
 require __DIR__ . '/../../models/booking.php';
-require_once(__DIR__.'/../models/user.php');
-session_start();
+
 $id = (int) ($_GET['id'] ?? 0);
-$foglalas = Booking::keres($id);
-$auto = $foglalas ? $foglalas->getAuto() : null;
-
-
 $uzenet = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['muvelet'])) {
-    $muveletNeve = $_POST['muvelet'] === 'jovahagyas' ? 'jóváhagyás' : 'elutasítás';
-    $uzenet = 'Ez teszt-adat, a ' . $muveletNeve;
+    $ujStatusz = $_POST['muvelet'] === 'jovahagyas' ? 'jovahagyva' : 'lemondva';
+    $user->FoglalasStatuszModositas($ujStatusz, $id);
+    $uzenet = $ujStatusz === 'jovahagyva' ? 'A foglalást jóváhagytad.' : 'A foglalást elutasítottad.';
 }
+
+$foglalas = Booking::keres($id);
+$auto = $foglalas ? $foglalas->getAuto() : null;
 
 $pageTitle = $foglalas ? 'Foglalás #' . $foglalas->getId() : 'Foglalás nem található';
 $pageCss = 'admin.css';
@@ -46,7 +47,7 @@ include __DIR__ . '/../../includes/header.php';
                     <img class="detail-car-img" src="/Kolcsonzo/assets/pics/cars/<?= e($auto->getKep()) ?>" alt="">
                     <p class="detail-car-name"><?= e($auto->getTeljesNev()) ?></p>
                     <p class="sub"><?= e($auto->getKategoria()) ?> · <?= e($auto->getValto()) ?> · <?= e($auto->getUzemanyag()) ?></p>
-                    <a href="jarmu-szerkesztes.php?id=<?= e($auto->getRndsz()) ?>" class="btn-sm">
+                    <a href="jarmu-szerkesztes.php?rndsz=<?= e($auto->getRndsz()) ?>" class="btn-sm">
                         <i class="fa-solid fa-pen"></i> Autó szerkesztése
                     </a>
                 <?php else: ?>

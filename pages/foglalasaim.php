@@ -1,26 +1,24 @@
 <?php
 require_once(__DIR__.'/../models/user.php');
 require_once(__DIR__.'/../models/db.php');
-session_start();
-$user=$_SESSION["user"];
 require __DIR__ . '/../includes/auth.php';
-if(!isset($user)){
-    header("Location: login.php");
-}
-
+onlyCustomer();
+$user=$_SESSION["user"];
 
 require __DIR__ . '/../models/booking.php';
 
 $uzenet = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lemondas_id'])) {
     $user->FoglalasLemondasa($_POST['lemondas_id']);
-   Header("Location:foglalasaim.php");
-   exit;
-
+    header("Location: foglalasaim.php?lemondva=1");
+    exit;
+}
+if (isset($_GET['lemondva'])) {
+    $uzenet = 'A foglalásodat lemondtuk.';
 }
 
 $ma = date('Y-m-d');
-$foglalasok = Booking::felhasznaloFoglalasai($_SESSION['user']->getFullnev() ?? '');
+$foglalasok = Booking::felhasznaloFoglalasai($user->getID());
 
 $kozelgok = [];
 $korabbiak = [];

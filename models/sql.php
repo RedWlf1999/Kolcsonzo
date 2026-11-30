@@ -68,13 +68,13 @@ class Sql{
         return $results;
 
     }
-    public function getTelepulesID(int $irsz) : int {
+    public function getTelepulesID(int $irsz) : ?int {
         $stmt = mysqli_prepare($this->db,"SELECT * FROM telepulesek WHERE IRSZ = ?");
         mysqli_stmt_bind_param($stmt,"i",$irsz);
         mysqli_stmt_execute($stmt);
         $result = mysqli_stmt_get_result($stmt);
         $results = mysqli_fetch_assoc($result);
-        return $results['id'];
+        return $results ? (int)$results['id'] : null;
     }
     public function SzabadAutok(string $atvetel, string $leadas): ?array{
         $sql = "SELECT * FROM cars 
@@ -87,7 +87,8 @@ class Sql{
                                         WHERE foglalasok.Rendszam = cars.Rendszam
                                         AND foglalasok.statusz IN ('fuggoben', 'jovahagyva', 'folyamatban')
                                         AND foglalasok.Mikortol <= ?
-                                        AND foglalasok.Meddig >= ?)";
+                                        AND foglalasok.Meddig >= ?)
+                                AND cars.aktiv = 1";
         $stmt = mysqli_prepare($this->db, $sql);
          mysqli_stmt_bind_param($stmt, "ss", $leadas, $atvetel);
         mysqli_stmt_execute($stmt);
@@ -139,6 +140,28 @@ class Sql{
         }
         return $markak;
         
+    }
+    public static function Valtok(): ?array{
+        $sql = "SELECT * FROM valtotipusok";
+        $stmt = mysqli_prepare($GLOBALS["conn"], $sql);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $valtok=[];
+        while($row =  mysqli_fetch_assoc($result)){
+            $valtok[$row["id"]] = $row["Tipus"];
+        }
+        return $valtok;
+    }
+    public static function Uzemanyagok(): ?array{
+        $sql = "SELECT * FROM uzemanyagtipusok";
+        $stmt = mysqli_prepare($GLOBALS["conn"], $sql);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $uzemanyagok=[];
+        while($row =  mysqli_fetch_assoc($result)){
+            $uzemanyagok[$row["id"]] = $row["tipus"];
+        }
+        return $uzemanyagok;
     }
      
 

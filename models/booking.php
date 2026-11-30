@@ -12,11 +12,12 @@ class Booking {
     private string $hely;
     private string $statusz;
     private string $letrehozva;
+    private int $userId;
     
 
     public function __construct(
         int $id, string $rndsz, string $nev, string $email, string $atvetel,
-        string $leadas, string $hely, string $statusz, string $letrehozva
+        string $leadas, string $hely, string $statusz, string $letrehozva, int $userId = 0
     ) {
         $this->id = $id;
         $this->rndsz = $rndsz;
@@ -27,6 +28,7 @@ class Booking {
         $this->hely = $hely;
         $this->statusz = $statusz;
         $this->letrehozva = $letrehozva;
+        $this->userId = $userId;
     }
 
     //Getterek
@@ -39,6 +41,7 @@ class Booking {
     public function getHely(): string       { return $this->hely; }
     public function getStatusz(): string    { return $this->statusz; }
     public function getLetrehozva(): string { return $this->letrehozva; }
+    public function getUserId(): int        { return $this->userId; }
 
     // A foglalt autó
     public function getAuto(): ?Car {
@@ -54,6 +57,9 @@ class Booking {
         mysqli_stmt_execute($stmt);
         $result = mysqli_stmt_get_result($stmt);
         $row = mysqli_fetch_assoc($result);
+        if (!$row) {
+            return null;
+        }
         return new Car(
             $row['Rendszam'],
             $row['Marka'],
@@ -66,7 +72,7 @@ class Booking {
             $row['Tipus'],
             $row['tipus'],
             (int)$row['gyartasiEv'],
-            (float)$row['fogyasztas'],
+            $row['fogyasztas'],
             $row['leiras'],
         );
     }
@@ -171,7 +177,8 @@ class Booking {
                 $row['Meddig'],
                 $row['hely'],
                 $row['statusz'],
-                $row['Letrehozva']
+                $row['Letrehozva'],
+                (int)$row['userID']
             );
         }
         return $foglalasok;
@@ -189,11 +196,11 @@ class Booking {
         return null;
     }
 
-    // Egy felhasználó foglalásai (a név alapján)
-    public static function felhasznaloFoglalasai(string $nev): array {
+    // Egy felhasználó foglalásai (az azonosítója alapján)
+    public static function felhasznaloFoglalasai(int $userId): array {
         $eredmeny = [];
         foreach (self::osszes() as $foglalas) {
-            if ($foglalas->getNev() === $nev) {
+            if ($foglalas->getUserId() === $userId) {
                 $eredmeny[] = $foglalas;
             }
         }

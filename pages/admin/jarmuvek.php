@@ -17,6 +17,7 @@ $uzenet = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['torles_id'])) {
         
         $user->AutoSoftDel($_POST['torles_id']);
+        $uzenet = 'Az autót törölted.';
 }
 
 $kereses = trim($_GET['kereses'] ?? '');

@@ -2,8 +2,8 @@
 require __DIR__ . '/../../includes/auth.php';
 require_once(__DIR__.'/../../models/user.php');
 require_once(__DIR__.'/../../models/db.php');
-$user=$_SESSION["user"];
 onlyAdmin();
+$user=$_SESSION["user"];
 
 require_once __DIR__ . '/../../models/car.php';
 require_once __DIR__ . '/../../models/sql.php';
@@ -14,7 +14,7 @@ $auto = $rndsz !== '' ? Car::Keres($rndsz) : null;
 $ujAuto = ($rndsz === '');
 
 
-$uzenet = '';
+$uzenet = isset($_GET['mentve']) ? 'Az autó adatai elmentve.' : '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
    AutoAdatok();
 }
@@ -34,6 +34,8 @@ $leiras     = $auto ? $auto->getLeiras() : '';
 
 $kategoriak = Sql::Kategoriak();
 $markak = Sql::AutoMarkak();
+$valtok = Sql::Valtok();
+$uzemanyagok = Sql::Uzemanyagok();
 
 function kivalasztva($ertek, $aktualis) {
     return $ertek === $aktualis ? 'selected' : '';
@@ -65,7 +67,7 @@ include __DIR__ . '/../../includes/header.php';
             <h2>Alapadatok</h2>
             <div class="form-grid">
              <label>Rendszám *
-                    <input type="text" name="rendszam" value="<?= e($rndsz) ?>" required>
+                    <input type="text" name="rendszam" value="<?= e($rndsz) ?>" maxlength="10" required>
                 </label>    
                  <label>Márka *
                     <select name="marka" required>
@@ -109,17 +111,17 @@ include __DIR__ . '/../../includes/header.php';
                 <label>Váltó *
                     <select name="valto" required>
                         <option value="">Válassz…</option>
-                        <option value="1" <?= kivalasztva('Manuális', $valto) ?>>Manuális</option>
-                        <option value="2" <?= kivalasztva('Automata', $valto) ?>>Automata</option>
+                        <?php foreach ($valtok as $id => $nev): ?>
+                            <option value="<?= $id ?>" <?= kivalasztva($nev, $valto) ?>><?= e($nev) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </label>
                 <label>Üzemanyag *
                     <select name="uzemanyag" required>
                         <option value="">Válassz…</option>
-                        <option value="1" <?= kivalasztva('Benzin', $uzemanyag) ?>>Benzin</option>
-                        <option value="2" <?= kivalasztva('Dízel', $uzemanyag) ?>>Dízel</option>
-                        <option value="3" <?= kivalasztva('Hibrid', $uzemanyag) ?>>Hibrid</option>
-                        <option value="4" <?= kivalasztva('Elektromos', $uzemanyag) ?>>Elektromos</option>
+                        <?php foreach ($uzemanyagok as $id => $nev): ?>
+                            <option value="<?= $id ?>" <?= kivalasztva($nev, $uzemanyag) ?>><?= e($nev) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </label>
                 <label>Fogyasztás *
@@ -158,22 +160,25 @@ function AutoAdatok(){
     global $auto;
     global $ujAuto;
     global $rndsz;
-    $Rndsz = trim($_POST["rendszam"]);
-    $Marka=(int)trim($_POST["marka"]);
-    $Modell =trim( $_POST["modell"]);
-    $Kat  = (int)trim( $_POST["kategoria"]);
-    $Ar =(int) trim( $_POST["ar"]);
-    $Ulesek = (int)trim( $_POST["ulesek"]);
-    $Csomagter  =(int) trim( $_POST["csomagter"]);
-    $Valto  = (int)trim( $_POST["valto"]);
-    $Uzemanyag  =(int)  trim( $_POST["uzemanyag"]);
-    $Ev = (int)trim( $_POST["ev"]);
-    $Fogyasztas  = (float)trim( $_POST["fogyasztas"]);
-    $Leiras = trim( $_POST["leiras"]);
+    $Rndsz = strtoupper(trim($_POST["rendszam"] ?? ''));
+    $Marka=(int)($_POST["marka"] ?? 0);
+    $Modell =trim($_POST["modell"] ?? '');
+    $Kat  = (int)($_POST["kategoria"] ?? 0);
+    $Ar =(int)($_POST["ar"] ?? 0);
+    $Ulesek = (int)($_POST["ulesek"] ?? 0);
+    $Csomagter  =(int)($_POST["csomagter"] ?? 0);
+    $Valto  = (int)($_POST["valto"] ?? 0);
+    $Uzemanyag  =(int)($_POST["uzemanyag"] ?? 0);
+    $Ev = (int)($_POST["ev"] ?? 0);
+    $Fogyasztas  = trim($_POST["fogyasztas"] ?? '');
+    $Leiras = trim($_POST["leiras"] ?? '');
     $ujFajlnev="";
     
-    if($Rndsz=='' || $Marka=='' || $Modell=='' || $Kat=='' || $Ar=='' || $Ulesek=='' || $Csomagter=='' ||
-         $Valto=='' || $Uzemanyag=='' || $Ev=='' || $Fogyasztas==''){
+    if(strlen($Rndsz) > 10){
+            $uzenet="A rendszám legfeljebb 10 karakter lehet!";
+        }
+    elseif($Rndsz==='' || $Marka===0 || $Modell==='' || $Kat===0 || $Ar<=0 || $Ulesek<=0 || trim($_POST["csomagter"] ?? '')==='' ||
+         $Valto===0 || $Uzemanyag===0 || $Ev===0 || $Fogyasztas===''){
             $uzenet="Hiányzó mező(k) kitöltése kötelező!";
         }
         else{
@@ -198,10 +203,6 @@ function AutoAdatok(){
                     $celMappa = __DIR__ . '/../../assets/pics/cars/';
                     
                     if (move_uploaded_file($_FILES['kep']['tmp_name'], $celMappa . $ujFajlnev)) {
-                        // Ha szerkesztésnél lecseréltük a képet, a régit érdemes törölni a tárhelyről
-                        if ($auto && $kepNev !== '' && file_exists($celMappa . $kepNev)) {
-                            unlink($celMappa . $kepNev);
-                        }
                         $kepNev = $ujFajlnev; // Ezt a fájlnevet mentjük az adatbázisba!
                     } else {
                         $uzenet = "Hiba történt a kép szerverre mentésekor.";
@@ -237,6 +238,7 @@ function AutoAdatok(){
                                     $Fogyasztas,
                                     $Leiras
                                     );
+                $sikeres = $uzenet === "Autó elmentve!";
             }else{
                 $uzenet = $user->AutoAdatokFrisstese(
                                     $rndsz,
@@ -254,8 +256,18 @@ function AutoAdatok(){
                                     $Fogyasztas,
                                     $Leiras
                                     );
-                
-                
+                $sikeres = $uzenet === "Autó adatai frissítve!";
+            }
+            $celMappa = __DIR__ . '/../../assets/pics/cars/';
+            if (!$sikeres && $ujFajlnev !== '' && file_exists($celMappa . $ujFajlnev)) {
+                unlink($celMappa . $ujFajlnev);
+            }
+            if ($sikeres && $auto && $ujFajlnev !== '' && $auto->getKep() !== '' && file_exists($celMappa . $auto->getKep())) {
+                unlink($celMappa . $auto->getKep());
+            }
+            if ($sikeres) {
+                header("Location: jarmu-szerkesztes.php?rndsz=" . urlencode($Rndsz) . "&mentve=1");
+                exit;
             }
         }
               

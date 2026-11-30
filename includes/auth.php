@@ -21,3 +21,11 @@ function onlyAdmin(): void {
         exit;
     }
 }
+
+function onlyCustomer(): void {
+    onlyLogon();
+    if (!($_SESSION["user"] instanceof Customer)) {
+        header('Location: /Kolcsonzo/pages/admin/index.php');
+        exit;
+    }
+}

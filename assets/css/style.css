@@ -103,3 +103,64 @@ button {
     color: #fff;
     text-decoration: none;
 }
+
+/* ===== Dátumválasztó ===== */
+.datum-mezo {
+    cursor: pointer;
+}
+
+.flatpickr-calendar {
+    font-family: inherit;
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(31, 45, 61, 0.18);
+}
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-current-month input.cur-year,
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.flatpickr-day {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.flatpickr-day.today {
+    border-color: var(--accent);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:hover,
+.flatpickr-day.startRange:hover,
+.flatpickr-day.endRange:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.flatpickr-day.inRange,
+.flatpickr-day.inRange:hover {
+    background: #FCEFD6;
+    border-color: #FCEFD6;
+    box-shadow: -5px 0 0 #FCEFD6, 5px 0 0 #FCEFD6;
+    color: var(--primary);
+}
+
+.flatpickr-day:hover {
+    background: #FFF7EA;
+    border-color: #FFF7EA;
+}
+
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover {
+    color: #C3C8CF;
+}
+
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+    fill: var(--accent);
+}
