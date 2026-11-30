@@ -29,7 +29,7 @@ abstract class User{
 
 }
 
-class Customer extends User{//3 default
+class Customer extends User{//2 default
     private string $szemelyig_utlevel;
     private string $jogositvany;
     public function __construct(int $id,
@@ -322,6 +322,7 @@ class Admin extends User{//1
                                     $regiRendszam
                                     );
         mysqli_stmt_execute($stmt);
+        
         return "Autó adatai frissítve!";
     }
     public function AutoSoftDel(string $rndsz){

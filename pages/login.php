@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__.'/../models/user.php');
 require_once(__DIR__.'/../models/db.php');
+require_once(__DIR__.'/../models/sql.php');
 session_start();
 
 $error = '';
@@ -58,7 +59,27 @@ function checkLogin(){
         $result = mysqli_stmt_get_result($stmt);
         $results = mysqli_fetch_all($result);
         
-        if(count($results)!=1 || !password_verify($password,$results[0][4])){
+        if(count($results)==1){
+          
+            if(password_verify($password,$results[0][4])){
+                if($results[0][6]===2){
+                    $user = new Customer((int)$results[0][0],$results[0][1],$results[0][2],$results[0][3],$results[0][5], Sql::findJog($results[0][6]), $results[0][7],$results[0][8]);
+                    session_regenerate_id(true);
+                    header("Location:kolcsonzes.php");
+                }else{
+                    $user = new Admin((int)$results[0][0],$results[0][1],$results[0][2],$results[0][3],$results[0][5], Sql::findJog($results[0][6]));
+                    session_regenerate_id(true);
+                    header("Location:admin/index.php");
+                }
+                $_SESSION["user"]= $user;
+               
+               
+                exit;
+            }else {
+                return "Hibás e-mail cím vagy jelszó";
+            }
+
+         }else{
             return "Hibás e-mail cím vagy jelszó";
         }
 
